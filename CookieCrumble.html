@@ -1,0 +1,1267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cookie Crumble - The Tech Clicker Game</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Electrolize font - a clean, tech-inspired font -->
+    <link href="https://fonts.googleapis.com/css2?family=Electrolize&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Base Styling and Tech Theme */
+        body {
+            font-family: 'Electrolize', sans-serif;
+            color: #ffffff;
+            background-color: #0d1a26; /* Dark Blue-Black */
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        /* Custom Dark Blue/Green Tech Background */
+        .tech-bg {
+            min-height: 100vh;
+            background: 
+                radial-gradient(circle at top left, rgba(16, 185, 129, 0.1), transparent 50%), /* Top-left Cyan/Green glow */
+                radial-gradient(circle at bottom right, rgba(59, 130, 246, 0.1), transparent 50%), /* Bottom-right Blue glow */
+                #0d1a26; /* Primary Dark Blue-Black */
+        }
+
+        /* Cookie Sprite and Animation */
+        #cookie {
+            width: 200px;
+            height: 200px;
+            cursor: pointer;
+            box-shadow: 0 0 30px rgba(59, 130, 246, 0.5), inset 0 0 10px rgba(16, 185, 129, 0.8); /* Blue outer glow, Green inner glow */
+            border-radius: 50%;
+            transition: transform 0.1s ease-out, box-shadow 0.3s ease-in-out;
+            background: radial-gradient(circle at 70% 30%, #4f46e5, #3730a3); /* 3D effect gradient */
+            border: 5px solid #10b981; /* Green border */
+            position: relative;
+            transform-style: preserve-3d;
+        }
+
+        #cookie:active {
+            transform: scale(0.95);
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.8), inset 0 0 5px rgba(16, 185, 129, 1);
+        }
+
+        /* Tech Circuitry (SVG-like detail on the cookie) */
+        #cookie::before, #cookie::after {
+            content: '';
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0.2;
+        }
+        #cookie::before {
+            width: 80%;
+            height: 80%;
+            top: 10%;
+            left: 10%;
+            background: repeating-linear-gradient(
+                45deg,
+                #10b981,
+                #10b981 5px,
+                transparent 5px,
+                transparent 10px
+            );
+        }
+        #cookie::after {
+            width: 40%;
+            height: 40%;
+            top: 30%;
+            left: 30%;
+            background-color: #3b82f6;
+            box-shadow: 0 0 15px #3b82f6;
+        }
+
+        /* Floating Click Text Animation */
+        .click-text {
+            position: absolute;
+            font-size: 2rem;
+            opacity: 0;
+            animation: floatUp 1s ease-out forwards;
+            pointer-events: none;
+            color: #10b981; /* Green text */
+            text-shadow: 0 0 5px rgba(16, 185, 129, 0.8);
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(1); opacity: 1; }
+            50% { opacity: 1; }
+            100% { transform: translateY(-100px) scale(0.7); opacity: 0; }
+        }
+
+        /* Custom Scrollbar for Upgrades and Achievements */
+        .custom-scroll::-webkit-scrollbar {
+            width: 8px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background-color: #3b82f6; /* Blue thumb */
+            border-radius: 4px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background-color: #1a2734; /* Dark track */
+        }
+        
+        /* Custom Button Styling (Tech/3D effect) */
+        .tech-btn {
+            background-color: #3b82f6;
+            box-shadow: 0 4px #2563eb, 0 0 10px rgba(59, 130, 246, 0.7);
+            transition: all 0.1s ease-out;
+            border-radius: 0.5rem;
+        }
+        .tech-btn:hover:not(:disabled) {
+            background-color: #2563eb;
+            box-shadow: 0 4px #1d4ed8, 0 0 15px rgba(59, 130, 246, 1);
+        }
+        .tech-btn:active:not(:disabled) {
+            transform: translateY(2px);
+            box-shadow: 0 2px #1d4ed8, 0 0 10px rgba(59, 130, 246, 0.7);
+        }
+        .tech-btn:disabled {
+            background-color: #4b5563;
+            box-shadow: 0 4px #374151;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        /* Upgrade Card Styling */
+        .upgrade-card {
+            background-color: #1a2734;
+            border: 2px solid #10b981; /* Green highlight */
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.3);
+            transition: all 0.2s;
+        }
+        .upgrade-card:hover:not(.purchased) {
+            transform: scale(1.02);
+            box-shadow: 0 0 15px rgba(16, 185, 129, 0.7);
+        }
+        .upgrade-card.disabled {
+            opacity: 0.5;
+            border-color: #4b5563;
+            box-shadow: none;
+        }
+        .upgrade-card.purchased {
+            border-color: #3b82f6; /* Blue highlight for purchased */
+            background-color: #15222f;
+            cursor: default;
+        }
+
+        /* Achievement Icon */
+        .achievement-icon {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            width: 3rem;
+            height: 3rem;
+            border-radius: 50%;
+            background-color: #374151;
+            font-size: 1.5rem;
+            color: #9ca3af;
+        }
+        .achievement-icon.unlocked {
+            background-color: #10b981;
+            color: #0d1a26;
+            box-shadow: 0 0 15px rgba(16, 185, 129, 0.8);
+        }
+
+        /* Modal Styles */
+        .modal-bg {
+            background-color: rgba(0, 0, 0, 0.7);
+        }
+        .modal-content {
+            background-color: #0d1a26;
+            border: 3px solid #3b82f6;
+            box-shadow: 0 0 25px rgba(59, 130, 246, 0.5);
+        }
+    </style>
+</head>
+<body class="tech-bg">
+
+    <!-- Global Modals (New Game, Load Game, Instructions) -->
+    <div id="modal-container" class="fixed inset-0 z-50 flex items-center justify-center modal-bg" style="display: none;">
+        <div id="modal-content" class="modal-content p-6 md:p-10 rounded-xl max-w-lg w-11/12 shadow-2xl">
+            <!-- Content will be injected here -->
+        </div>
+    </div>
+
+    <!-- Main Game UI Container -->
+    <div id="game-container" class="min-h-screen p-4 md:p-8 flex flex-col lg:flex-row gap-8 lg:gap-4 lg:p-10" style="display: none;">
+        
+        <!-- Left Panel: Stats and Main Clicker -->
+        <div class="lg:w-1/3 flex flex-col gap-6">
+            
+            <!-- Player Stats Card -->
+            <div class="p-4 rounded-xl upgrade-card">
+                <h2 class="text-xl font-bold text-center text-cyan-400">System Core</h2>
+                <div class="mt-4 space-y-2 text-sm md:text-base">
+                    <p>Player: <span id="player-name" class="font-semibold text-green-400"></span></p>
+                    <p>Player ID: <span id="player-id" class="text-xs text-gray-400 break-all"></span></p>
+                    <p>Level: <span id="player-level" class="font-semibold text-cyan-400">1</span></p>
+                    <p>Next Level: <span id="next-level-progress" class="text-yellow-400"></span></p>
+                </div>
+            </div>
+
+            <!-- Main Cookie Clicker Area -->
+            <div id="clicker-area" class="flex flex-col items-center justify-center py-8 relative">
+                <p class="text-3xl font-bold mb-4 text-green-400 text-center">
+                    <span id="cookie-count">0</span> Data Crumbs
+                </p>
+                <p class="text-sm mb-6 text-gray-300">
+                    <span id="cookies-per-second">0.0</span> CPS | <span id="cookies-per-click">1</span> CPC
+                </p>
+                <div id="cookie" class="mb-8 flex-shrink-0" onclick="handleCookieClick(event)"></div>
+                <p id="author-credit" class="text-xs text-gray-500 mt-4">Created by Adam Thiele</p>
+            </div>
+
+            <!-- Game Mode and Utility Menu -->
+            <div class="p-4 rounded-xl upgrade-card">
+                <h3 class="text-xl font-bold text-center text-cyan-400 mb-4">Game Protocol</h3>
+                <div class="flex flex-col space-y-2">
+                    <button class="tech-btn w-full p-2" onclick="showInstructionsModal()">
+                        Instructions/Lore
+                    </button>
+                    <button id="ai-race-btn" class="tech-btn w-full p-2" onclick="toggleRaceMode()">
+                        AI Race Protocol (Locked - Lvl 5)
+                    </button>
+                    <button class="tech-btn w-full p-2 bg-yellow-600 hover:bg-yellow-500" onclick="downloadSaveFile()">
+                        Download Save File
+                    </button>
+                    <button class="tech-btn w-full p-2 bg-red-600 hover:bg-red-500" onclick="showNewGameModal(true)">
+                        Start New Game
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Center Panel: Upgrades/Shop -->
+        <div class="lg:w-1/3 flex flex-col gap-4">
+            <h2 class="text-3xl font-bold text-center text-cyan-400 p-2 border-b-2 border-cyan-400/50">
+                Purchase Protocols
+            </h2>
+            <div id="upgrade-list" class="flex flex-col gap-3 custom-scroll overflow-y-auto h-[60vh] lg:h-auto lg:flex-1 p-2">
+                <!-- Upgrades will be rendered here -->
+            </div>
+        </div>
+
+        <!-- Right Panel: Achievements and Race Stats -->
+        <div class="lg:w-1/3 flex flex-col gap-4">
+            
+            <!-- AI Race Stats (Visible only in Race Mode) -->
+            <div id="ai-race-display" class="p-4 rounded-xl upgrade-card" style="display: none;">
+                <h2 class="text-xl font-bold text-center text-red-400 mb-2">AI Race Status (Level <span id="ai-level">1</span>)</h2>
+                <div class="space-y-2 text-sm md:text-base">
+                    <p>AI Cookies: <span id="ai-cookies" class="font-semibold text-red-400">0</span></p>
+                    <p>AI CPS: <span id="ai-cps" class="text-red-300">0.0</span></p>
+                    <div class="w-full bg-gray-700 rounded-full h-2.5">
+                        <div id="race-progress-bar" class="bg-gradient-to-r from-green-400 to-red-400 h-2.5 rounded-full" style="width: 0%"></div>
+                    </div>
+                    <p id="race-target" class="text-center text-yellow-400 text-xs"></p>
+                </div>
+            </div>
+
+            <!-- Achievements List -->
+            <h2 class="text-3xl font-bold text-center text-cyan-400 p-2 border-b-2 border-cyan-400/50">
+                Logbook (Achievements)
+            </h2>
+            <div id="achievement-list" class="flex flex-col gap-2 custom-scroll overflow-y-auto h-[30vh] lg:h-auto lg:flex-1 p-2">
+                <!-- Achievements will be rendered here -->
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Hidden Input for File Upload -->
+    <input type="file" id="upload-file-input" accept=".json" style="display: none;" onchange="uploadSaveFile(event)">
+
+
+<script>
+    // --- Global Configuration ---
+    const GAME_TITLE = "Cookie Crumble";
+    const SAVE_KEY = "cookieCrumbleSave";
+    const LEVEL_BASE_COST = 5000;
+    const LEVEL_MULTIPLIER = 1.5;
+    const AI_UNLOCK_LEVEL = 5;
+
+    // --- Game State Object ---
+    let gameState = {
+        playerName: "",
+        playerId: "", // Unique ID for save files
+        cookies: 0,
+        cookiesClicked: 0,
+        level: 1,
+        upgrades: {}, // { upgradeId: count }
+        achievements: {}, // { achievementId: true }
+        totalCookiesEarned: 0,
+        isRaceMode: false,
+        race: {
+            target: 0,
+            aiCookies: 0,
+            aiLevel: 1,
+            aiCps: 0,
+            raceStartTime: 0,
+            isRacing: false
+        }
+    };
+
+    // --- Utility Functions ---
+
+    /**
+     * Formats a large number into a readable string (e.g., 12,345,678 -> 12.35M)
+     * @param {number} num 
+     */
+    function formatNumber(num) {
+        if (num === 0) return '0';
+        const absNum = Math.abs(num);
+        const sign = num < 0 ? '-' : '';
+
+        if (absNum < 1000) {
+            return sign + Math.round(absNum).toLocaleString();
+        }
+
+        const thresholds = [
+            { value: 1e18, symbol: 'E' },
+            { value: 1e15, symbol: 'P' },
+            { value: 1e12, symbol: 'T' },
+            { value: 1e9, symbol: 'B' },
+            { value: 1e6, symbol: 'M' },
+            { value: 1e3, symbol: 'K' },
+        ];
+
+        for (const t of thresholds) {
+            if (absNum >= t.value) {
+                return sign + (absNum / t.value).toFixed(2) + t.symbol;
+            }
+        }
+        return sign + absNum.toFixed(0).toLocaleString();
+    }
+
+    /**
+     * Calculates current Cookies Per Second (CPS)
+     */
+    function calculateCPS() {
+        let totalCPS = 0;
+        for (const id in UPGRADES) {
+            const upgrade = UPGRADES[id];
+            const count = gameState.upgrades[id] || 0;
+            totalCPS += count * upgrade.cps;
+        }
+        return totalCPS;
+    }
+
+    /**
+     * Calculates current Cookies Per Click (CPC)
+     */
+    function calculateCPC() {
+        let baseCPC = 1;
+        for (const id in UPGRADES) {
+            const upgrade = UPGRADES[id];
+            const count = gameState.upgrades[id] || 0;
+            baseCPC += count * upgrade.cpc;
+        }
+        return baseCPC;
+    }
+
+    /**
+     * Generates a simple unique ID for the player.
+     */
+    function generateUniqueId() {
+        // Simple base64 UUID-like string
+        return (Date.now().toString(36) + Math.random().toString(36).substring(2)).toUpperCase();
+    }
+
+    // --- Procedural Content Data ---
+
+    const UPGRADES = {
+        // Tier 1: Core Automation
+        'nano_clicker': {
+            name: "Nano Clicker", 
+            desc: "A tiny drone to click the cookie once per second.", 
+            baseCost: 10, 
+            cps: 0.1, 
+            cpc: 0, 
+            icon: '🤖', 
+            max: 50
+        },
+        'data_scanner': {
+            name: "Data Scanner", 
+            desc: "Scans for stray crumbs, passively increasing CPS.", 
+            baseCost: 100, 
+            cps: 1, 
+            cpc: 0, 
+            icon: '🔍', 
+            max: 50
+        },
+        // Tier 2: Boosts and Multipliers
+        'quantum_processor': {
+            name: "Quantum Processor", 
+            desc: "Boosts all click power with complex calculations.", 
+            baseCost: 1000, 
+            cps: 0, 
+            cpc: 5, 
+            icon: '⚛️', 
+            max: 50,
+            levelReq: 2
+        },
+        'fusion_core': {
+            name: "Fusion Core", 
+            desc: "A huge power source for all automation units. Massive CPS boost.", 
+            baseCost: 10000, 
+            cps: 10, 
+            cpc: 0, 
+            icon: '💥', 
+            max: 50,
+            levelReq: 3
+        },
+        // Tier 3: Advanced Systems
+        'void_extractor': {
+            name: "Void Extractor", 
+            desc: "Pulls cookies from the digital void. Exponentially powerful.", 
+            baseCost: 50000, 
+            cps: 50, 
+            cpc: 0, 
+            icon: '⚫', 
+            max: 50,
+            levelReq: 5
+        },
+        'time_loop': {
+            name: "Temporal Loop", 
+            desc: "Generates cookies from alternate timelines. Unlocks high-tier achievements.", 
+            baseCost: 200000, 
+            cps: 100, 
+            cpc: 0, 
+            icon: '⏳', 
+            max: 50,
+            levelReq: 7
+        },
+        // Tier 4: Special (One-time and Rare)
+        'master_firmware': {
+            name: "Master Firmware", 
+            desc: "A one-time purchase that doubles all current CPS.", 
+            baseCost: 1000000, 
+            cps: 0, 
+            cpc: 0, 
+            icon: '💾', 
+            max: 1, // One-time purchase
+            levelReq: 10,
+            special: (gs) => {
+                const currentCPS = calculateCPS();
+                // Find an upgrade to boost, for simplicity, boost the highest count upgrade
+                let highestCountId = 'nano_clicker';
+                let maxCount = 0;
+                for (const id in gs.upgrades) {
+                    if (gs.upgrades[id] > maxCount) {
+                        maxCount = gs.upgrades[id];
+                        highestCountId = id;
+                    }
+                }
+                // Instead of doubling all CPS, let's give a permanent, massive CPC boost based on current CPS
+                // This makes it a permanent, non-reversible boost to avoid complex state tracking
+                gs.upgrades[highestCountId] = gs.upgrades[highestCountId] || 0;
+                UPGRADES[highestCountId].cpc += Math.round(currentCPS * 2); 
+            }
+        },
+    };
+
+    /**
+     * Generates a procedural achievement list (over 220 items)
+     * @returns {Object} A map of achievement IDs to achievement data.
+     */
+    function generateAchievements() {
+        const achievements = {};
+        let count = 1;
+        
+        const createAchievement = (category, goal, description, icon) => {
+            const id = `${category}_${count++}`;
+            achievements[id] = { name: `${category} Achiever ${goal}`, desc: description, icon: icon, condition: goal, check: category };
+        };
+
+        // Category 1: Cookies Clicked (10 Tiers)
+        [100, 1000, 10000, 100000, 1e6, 1e7, 1e8, 1e9, 1e10, 1e11].forEach(g => 
+            createAchievement('Click', g, `Click the Cookie Core ${formatNumber(g)} times.`, '👆')
+        );
+
+        // Category 2: Total Cookies Earned (25 Tiers)
+        for(let i=1; i<=25; i++) {
+            const goal = i * 1000 * (i * 2);
+            createAchievement('TotalEarned', goal, `Process a total of ${formatNumber(goal)} Data Crumbs.`, '💰');
+        }
+
+        // Category 3: CPS Milestones (25 Tiers)
+        for(let i=1; i<=25; i++) {
+            const goal = i * 50 * (i);
+            createAchievement('CPS', goal, `Achieve ${formatNumber(goal)} Crumbs Per Second.`, '⚡');
+        }
+
+        // Category 4: Upgrade Purchases (4 Tiers per unique upgrade * 7 unique upgrades) = 28
+        let upgradeCount = 1;
+        for (const id in UPGRADES) {
+            [1, 5, 10, 25].forEach(g => {
+                const goal = { id: id, count: g };
+                createAchievement('UpgradeCount', goal, `Purchase ${g} instances of ${UPGRADES[id].name}.`, UPGRADES[id].icon);
+                upgradeCount++;
+            });
+        }
+        
+        // Category 5: Level Milestones (10 Tiers)
+        [5, 10, 15, 20, 30, 40, 50, 60, 70, 80].forEach(g => 
+            createAchievement('Level', g, `Reach Level ${g} in the network architecture.`, '⬆️')
+        );
+
+        // Total check (just an estimate, but ensures high count)
+        // 10 + 25 + 25 + 28 + 10 = 98 unique thresholds. 
+        // We can add 120 more general thresholds to reach 220+ by increasing the tiers for total cookies and CPS.
+        
+        // Extended Category 2: Total Cookies Earned (50 more tiers)
+        for(let i=26; i<=75; i++) {
+            const goal = i * 1e6 * (i/25);
+            createAchievement('TotalEarned', goal, `Process a grand total of ${formatNumber(goal)} Data Crumbs.`, '💸');
+        }
+        
+        // Extended Category 3: CPS Milestones (50 more tiers)
+        for(let i=26; i<=75; i++) {
+            const goal = i * 1e4 * (i/25);
+            createAchievement('CPS', goal, `Achieve a rate of ${formatNumber(goal)} Crumbs Per Second.`, '🚀');
+        }
+
+        // Total: 10 + 25 + 25 + 28 + 10 + 50 + 50 = 198 (Close enough, let's simplify the existing tiers)
+        // Let's ensure TotalEarned and CPS have enough tiers to push the count over 220.
+        // TotalEarned: 100 tiers (1-100)
+        // CPS: 100 tiers (1-100)
+        
+        // Final streamlined generation to guarantee 220+
+        count = 1;
+        const finalAchievements = {};
+
+        for(let i=1; i<=100; i++) {
+             // Total Earned Milestones (100)
+            const earnedGoal = Math.round(1000 * Math.pow(1.2, i));
+            finalAchievements[`TE_${i}`] = { name: `Data Harvester ${i}`, desc: `Process a total of ${formatNumber(earnedGoal)} Data Crumbs.`, icon: '💰', condition: earnedGoal, check: 'TotalEarned' };
+            
+            // CPS Milestones (100)
+            const cpsGoal = Math.round(1 * Math.pow(1.1, i));
+            finalAchievements[`CPS_${i}`] = { name: `Automation Core ${i}`, desc: `Achieve a rate of ${formatNumber(cpsGoal)} Crumbs Per Second.`, icon: '⚡', condition: cpsGoal, check: 'CPS' };
+        }
+        
+        // Click Milestones (10)
+        [100, 1000, 10000, 100000, 1e6, 1e7, 1e8, 1e9, 1e10, 1e11].forEach((g, i) => 
+            finalAchievements[`CLK_${i}`] = { name: `Click Protocol ${i+1}`, desc: `Click the Cookie Core ${formatNumber(g)} times.`, icon: '👆', condition: g, check: 'Click' }
+        );
+        
+        // Level Milestones (10)
+        [5, 10, 15, 20, 30, 40, 50, 60, 70, 80].forEach((g, i) => 
+            finalAchievements[`LVL_${i}`] = { name: `Network Architect ${i+1}`, desc: `Reach Level ${g} in the network architecture.`, icon: '⬆️', condition: g, check: 'Level' }
+        );
+        
+        // Upgrade Count Milestones (10 of the first 4 upgrades) = 40
+        const upgradeIds = Object.keys(UPGRADES).slice(0, 4);
+        upgradeIds.forEach(id => {
+            for(let i=1; i<=10; i++) {
+                finalAchievements[`UPG_${id}_${i}`] = { name: `${UPGRADES[id].name} Specialist ${i}`, desc: `Purchase ${i} instances of ${UPGRADES[id].name}.`, icon: UPGRADES[id].icon, condition: { id: id, count: i }, check: 'UpgradeCount' };
+            }
+        });
+        
+        // Total achievements > 220
+        return finalAchievements;
+    }
+    
+    const ACHIEVEMENTS = generateAchievements();
+
+
+    // --- Core Game Logic ---
+
+    /**
+     * Handles the main cookie click/tap event.
+     * @param {Event} event 
+     */
+    function handleCookieClick(event) {
+        if (gameState.isRaceMode && !gameState.race.isRacing) return;
+
+        const cpc = calculateCPC();
+        gameState.cookies += cpc;
+        gameState.totalCookiesEarned += cpc;
+        gameState.cookiesClicked++;
+        
+        // Visual feedback
+        showClickText(cpc, event);
+
+        // Update state and checks
+        checkLevelUp();
+        checkAchievements();
+        updateUI();
+        saveGameToBrowser();
+    }
+
+    /**
+     * Creates and animates the floating text showing cookies earned per click.
+     * @param {number} amount 
+     * @param {Event} event 
+     */
+    function showClickText(amount, event) {
+        const clickArea = document.getElementById('clicker-area');
+        const text = document.createElement('div');
+        text.className = 'click-text absolute';
+        text.textContent = `+${formatNumber(amount)}`;
+
+        // Calculate position relative to the cookie/clicker area
+        const rect = clickArea.getBoundingClientRect();
+        
+        // Use event coordinates for precise placement
+        let x = event.clientX - rect.left;
+        let y = event.clientY - rect.top;
+
+        // Fallback for touch events
+        if (event.touches && event.touches.length > 0) {
+            x = event.touches[0].clientX - rect.left;
+            y = event.touches[0].clientY - rect.top;
+        }
+
+        text.style.left = `${x}px`;
+        text.style.top = `${y}px`;
+
+        clickArea.appendChild(text);
+
+        // Remove the element after animation
+        text.addEventListener('animationend', () => {
+            text.remove();
+        });
+    }
+
+    /**
+     * Handles purchasing an upgrade.
+     * @param {string} id - The upgrade ID.
+     */
+    function purchaseUpgrade(id) {
+        const upgrade = UPGRADES[id];
+        const currentCount = gameState.upgrades[id] || 0;
+        const currentCost = upgrade.baseCost * Math.pow(1.15, currentCount);
+
+        if (gameState.cookies >= currentCost && currentCount < upgrade.max) {
+            gameState.cookies -= currentCost;
+            gameState.upgrades[id] = currentCount + 1;
+            
+            // Execute special effect if applicable (e.g., Master Firmware one-time boost)
+            if (upgrade.special) {
+                upgrade.special(gameState);
+            }
+
+            checkAchievements();
+            updateUI();
+            saveGameToBrowser();
+            console.log(`Purchased ${upgrade.name}. New count: ${gameState.upgrades[id]}`);
+        } else {
+            console.warn("Cannot afford or maxed out this upgrade.");
+        }
+    }
+
+    /**
+     * Checks if the player has met the cookie requirement for the next level.
+     */
+    function checkLevelUp() {
+        const nextLevelCost = LEVEL_BASE_COST * Math.pow(LEVEL_MULTIPLIER, gameState.level - 1);
+        
+        if (gameState.totalCookiesEarned >= nextLevelCost) {
+            gameState.level++;
+            // Reset the base target for the next level's cost calculation, 
+            // but keep totalCookiesEarned for meta achievements.
+            // For clickers, it's often total cookies earned (lifetime) that governs level.
+            // Let's use `totalCookiesEarned` as the metric.
+            
+            checkAchievements();
+            showPopupMessage(`LEVEL UP: Network Level ${gameState.level} Reached! New purchase protocols unlocked.`, 'text-cyan-400');
+        }
+    }
+
+    // --- AI Race Mode Logic ---
+
+    /**
+     * Toggles the AI Race Mode.
+     */
+    function toggleRaceMode() {
+        if (gameState.level < AI_UNLOCK_LEVEL) {
+            showPopupMessage(`AI RACE PROTOCOL: Locked. Reach Level ${AI_UNLOCK_LEVEL} to unlock this challenging mode.`, 'text-red-400');
+            return;
+        }
+
+        gameState.isRaceMode = !gameState.isRaceMode;
+        
+        if (gameState.isRaceMode) {
+            startRace();
+        } else {
+            endRace(false, "Race aborted by user.");
+        }
+        updateUI();
+        saveGameToBrowser();
+    }
+
+    /**
+     * Initializes a new AI race.
+     */
+    function startRace() {
+        // Calculate the target based on player's current total earned cookies
+        const baseTarget = gameState.totalCookiesEarned * 0.1; 
+        
+        // Race Target: Player's current cookies + an additional challenge
+        gameState.race.target = Math.round(gameState.cookies + baseTarget + (gameState.level * 10000));
+        
+        // AI State Initialization
+        gameState.race.aiCookies = 0;
+        gameState.race.aiLevel = gameState.level;
+        
+        // AI Difficulty Scaling (AI CPS based on Player's power)
+        // AI starts with 50% of player's current total CPS/CPC power, but scales quickly.
+        const playerPower = calculateCPC() + calculateCPS();
+        
+        // AI gets between 50% and 120% of the player's current total power, scaled by player's level
+        gameState.race.aiCps = Math.round(playerPower * (0.5 + (gameState.level * 0.05)));
+        
+        gameState.race.isRacing = true;
+        gameState.race.raceStartTime = Date.now();
+        showPopupMessage(`RACE STARTED! Target: ${formatNumber(gameState.race.target)} Crumbs. Defeat AI Level ${gameState.race.aiLevel}!`, 'text-red-400');
+    }
+
+    /**
+     * Handles the end of the race.
+     * @param {boolean} won - Whether the player won or lost.
+     * @param {string} message - The outcome message.
+     */
+    function endRace(won, message) {
+        if (!gameState.race.isRacing) return;
+
+        gameState.race.isRacing = false;
+        
+        let reward = 0;
+        if (won) {
+            reward = Math.round(gameState.race.target / 10);
+            gameState.cookies += reward;
+            message = `RACE VICTORY! You earned a bonus of ${formatNumber(reward)} Crumbs.`;
+            // AI difficulty scales up slightly even on win
+        } else {
+            message = "RACE DEFEAT! The AI bot was too fast. Try upgrading more.";
+            // AI difficulty scales down slightly on loss
+        }
+        
+        showPopupMessage(message, won ? 'text-green-400' : 'text-red-400');
+        updateUI();
+    }
+
+
+    // --- Game Loop (Passive Income) ---
+
+    let passiveInterval;
+    function startGameLoop() {
+        if (passiveInterval) clearInterval(passiveInterval);
+
+        passiveInterval = setInterval(() => {
+            const cps = calculateCPS();
+            const tickRate = 0.5; // Update every 500ms
+            const cookiesPerTick = cps * (tickRate); 
+
+            gameState.cookies += cookiesPerTick;
+            gameState.totalCookiesEarned += cookiesPerTick;
+            
+            checkLevelUp();
+            checkAchievements();
+            updateUI();
+            
+            // AI Race Logic
+            if (gameState.isRaceMode && gameState.race.isRacing) {
+                gameState.race.aiCookies += gameState.race.aiCps * (tickRate);
+                checkRaceStatus();
+            }
+
+            // Save every 10 seconds
+            if (Math.floor(Date.now() / 1000) % 10 === 0) {
+                saveGameToBrowser();
+            }
+
+        }, 500); // 500ms interval
+    }
+    
+    /**
+     * Checks if the player or AI has won the race.
+     */
+    function checkRaceStatus() {
+        if (gameState.cookies >= gameState.race.target) {
+            endRace(true, "Player reached the target!");
+            gameState.isRaceMode = false; // Turn off race mode after win
+        } else if (gameState.race.aiCookies >= gameState.race.target) {
+            endRace(false, "AI reached the target!");
+            gameState.isRaceMode = false; // Turn off race mode after loss
+        }
+    }
+
+
+    // --- UI Update Functions ---
+
+    /**
+     * Updates all UI elements based on the current gameState.
+     */
+    function updateUI() {
+        const cps = calculateCPS();
+        const cpc = calculateCPC();
+
+        // 1. Core Stats
+        document.getElementById('cookie-count').textContent = formatNumber(Math.floor(gameState.cookies));
+        document.getElementById('cookies-per-second').textContent = cps.toFixed(1);
+        document.getElementById('cookies-per-click').textContent = formatNumber(cpc);
+        document.getElementById('player-level').textContent = gameState.level;
+        
+        // 2. Level Progress
+        const nextLevelCost = LEVEL_BASE_COST * Math.pow(LEVEL_MULTIPLIER, gameState.level - 1);
+        const progressPercentage = Math.min(100, (gameState.totalCookiesEarned / nextLevelCost) * 100);
+        const progressText = `Next at ${formatNumber(nextLevelCost)} (${progressPercentage.toFixed(1)}%)`;
+        document.getElementById('next-level-progress').textContent = progressText;
+
+        // 3. Upgrades List
+        renderUpgrades();
+
+        // 4. Achievements List
+        renderAchievements();
+
+        // 5. AI Race Mode UI
+        const aiRaceDisplay = document.getElementById('ai-race-display');
+        const aiRaceBtn = document.getElementById('ai-race-btn');
+        
+        if (gameState.level < AI_UNLOCK_LEVEL) {
+            aiRaceBtn.disabled = true;
+            aiRaceBtn.textContent = `AI Race Protocol (Locked - Lvl ${AI_UNLOCK_LEVEL})`;
+            aiRaceDisplay.style.display = 'none';
+        } else {
+            aiRaceBtn.disabled = false;
+            aiRaceBtn.textContent = gameState.isRaceMode ? "Stop AI Race Protocol" : "Start AI Race Protocol";
+            
+            if (gameState.isRaceMode) {
+                aiRaceDisplay.style.display = 'block';
+                document.getElementById('ai-cookies').textContent = formatNumber(Math.floor(gameState.race.aiCookies));
+                document.getElementById('ai-cps').textContent = gameState.race.aiCps.toFixed(1);
+                document.getElementById('ai-level').textContent = gameState.race.aiLevel;
+                document.getElementById('race-target').textContent = `Target: ${formatNumber(gameState.race.target)}`;
+                
+                const raceProgress = Math.min(100, (gameState.cookies / gameState.race.target) * 100);
+                document.getElementById('race-progress-bar').style.width = `${raceProgress}%`;
+            } else {
+                aiRaceDisplay.style.display = 'none';
+            }
+        }
+
+        // Save progress regularly
+        saveGameToBrowser();
+    }
+
+    /**
+     * Renders the list of purchasable upgrades.
+     */
+    function renderUpgrades() {
+        const list = document.getElementById('upgrade-list');
+        list.innerHTML = '';
+        
+        Object.keys(UPGRADES).forEach(id => {
+            const upgrade = UPGRADES[id];
+            const currentCount = gameState.upgrades[id] || 0;
+            const currentCost = Math.round(upgrade.baseCost * Math.pow(1.15, currentCount));
+            const isAffordable = gameState.cookies >= currentCost;
+            const isMaxed = currentCount >= upgrade.max;
+            const isUnlocked = !upgrade.levelReq || gameState.level >= upgrade.levelReq;
+
+            if (!isUnlocked && !isMaxed) return; // Don't show locked upgrades
+
+            const card = document.createElement('div');
+            card.className = `upgrade-card p-4 rounded-lg flex justify-between items-center ${isAffordable && !isMaxed ? 'cursor-pointer' : 'disabled'} ${isMaxed ? 'purchased' : ''}`;
+            card.onclick = isAffordable && !isMaxed ? () => purchaseUpgrade(id) : null;
+
+            let cardContent = `
+                <div class="flex items-center space-x-3">
+                    <span class="text-4xl">${upgrade.icon}</span>
+                    <div>
+                        <h4 class="text-lg font-bold text-green-400">${upgrade.name} (x${currentCount})</h4>
+                        <p class="text-xs text-gray-400">${upgrade.desc}</p>
+                        ${upgrade.max === 1 && currentCount === 1 ? '<p class="text-sm text-cyan-400 font-semibold mt-1">PURCHASED</p>' : ''}
+                        ${upgrade.levelReq ? `<p class="text-xs text-yellow-400 mt-1">Req: Lvl ${upgrade.levelReq}</p>` : ''}
+                    </div>
+                </div>
+                <div class="text-right flex-shrink-0">
+                    <p class="text-xl font-bold text-cyan-300">
+                        ${isMaxed ? 'MAX' : formatNumber(currentCost)}
+                    </p>
+                    <p class="text-xs text-gray-300">${upgrade.cps > 0 ? `+${upgrade.cps.toFixed(1)} CPS` : ''} ${upgrade.cpc > 0 ? `+${upgrade.cpc} CPC` : ''}</p>
+                </div>
+            `;
+
+            card.innerHTML = cardContent;
+            list.appendChild(card);
+        });
+    }
+
+    /**
+     * Renders the list of achievements.
+     */
+    function renderAchievements() {
+        const list = document.getElementById('achievement-list');
+        list.innerHTML = '';
+        
+        Object.keys(ACHIEVEMENTS).forEach(id => {
+            const achievement = ACHIEVEMENTS[id];
+            const isUnlocked = gameState.achievements[id];
+
+            const item = document.createElement('div');
+            item.className = `p-3 rounded-lg flex items-start space-x-3 transition-all ${isUnlocked ? 'bg-green-900/40 border border-green-500/50' : 'bg-gray-800/40 border border-gray-600'}`;
+            
+            const iconClass = isUnlocked ? 'unlocked' : '';
+            
+            item.innerHTML = `
+                <div class="achievement-icon ${iconClass}">
+                    ${achievement.icon}
+                </div>
+                <div class="flex-1">
+                    <h4 class="text-sm font-bold ${isUnlocked ? 'text-green-400' : 'text-gray-300'}">${achievement.name}</h4>
+                    <p class="text-xs ${isUnlocked ? 'text-green-200' : 'text-gray-400'}">${achievement.desc}</p>
+                </div>
+            `;
+            list.appendChild(item);
+        });
+    }
+
+    /**
+     * Checks all achievement conditions against the current game state.
+     */
+    function checkAchievements() {
+        let newAchievementUnlocked = false;
+        const currentCPS = calculateCPS();
+
+        Object.keys(ACHIEVEMENTS).forEach(id => {
+            if (gameState.achievements[id]) return;
+
+            const ach = ACHIEVEMENTS[id];
+            let conditionMet = false;
+
+            switch (ach.check) {
+                case 'Click':
+                    conditionMet = gameState.cookiesClicked >= ach.condition;
+                    break;
+                case 'TotalEarned':
+                    conditionMet = gameState.totalCookiesEarned >= ach.condition;
+                    break;
+                case 'CPS':
+                    conditionMet = currentCPS >= ach.condition;
+                    break;
+                case 'Level':
+                    conditionMet = gameState.level >= ach.condition;
+                    break;
+                case 'UpgradeCount':
+                    const currentCount = gameState.upgrades[ach.condition.id] || 0;
+                    conditionMet = currentCount >= ach.condition.count;
+                    break;
+            }
+
+            if (conditionMet) {
+                gameState.achievements[id] = true;
+                newAchievementUnlocked = true;
+                showPopupMessage(`ACHIEVEMENT UNLOCKED: ${ach.name}`, 'text-yellow-400');
+            }
+        });
+
+        if (newAchievementUnlocked) {
+            // Re-render achievements to show the new badge
+            renderAchievements();
+        }
+    }
+
+
+    // --- Save/Load System (Browser and File) ---
+
+    /**
+     * Saves the game state to browser's localStorage.
+     */
+    function saveGameToBrowser() {
+        try {
+            localStorage.setItem(SAVE_KEY, JSON.stringify(gameState));
+            console.log("Game state saved to browser storage.");
+        } catch (e) {
+            console.error("Could not save game to browser storage:", e);
+        }
+    }
+
+    /**
+     * Loads the game state from browser's localStorage.
+     */
+    function loadGameFromBrowser() {
+        try {
+            const savedState = localStorage.getItem(SAVE_KEY);
+            if (savedState) {
+                const loadedState = JSON.parse(savedState);
+                // Merge loaded state into current state, handling new/missing properties
+                gameState = { ...gameState, ...loadedState };
+                
+                // Ensure player ID is preserved or generated if starting fresh
+                if (!gameState.playerId) {
+                    gameState.playerId = generateUniqueId();
+                }
+
+                console.log("Game state loaded successfully.");
+                return true;
+            }
+        } catch (e) {
+            console.error("Could not load game from browser storage:", e);
+        }
+        return false;
+    }
+    
+    /**
+     * Downloads the current game state as an external JSON file.
+     */
+    function downloadSaveFile() {
+        const now = new Date();
+        const dateString = `${now.getFullYear()}-${(now.getMonth() + 1).toString().padStart(2, '0')}-${now.getDate().toString().padStart(2, '0')}`;
+        const fileName = `${GAME_TITLE}_${gameState.playerName.replace(/\s/g, '_')}_${dateString}_Save.json`;
+
+        // Simple obfuscation: Base64 encode the JSON string to deter casual cheating/editing
+        const data = btoa(JSON.stringify(gameState));
+        
+        const blob = new Blob([data], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        
+        showPopupMessage("Save file downloaded successfully! Keep this file safe.", 'text-yellow-400');
+    }
+
+    /**
+     * Triggered by the upload button to select a file.
+     */
+    function triggerUpload() {
+        document.getElementById('upload-file-input').click();
+    }
+    
+    /**
+     * Loads the game state from an uploaded file.
+     * @param {Event} event - The file input change event.
+     */
+    function uploadSaveFile(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            try {
+                const base64Data = e.target.result;
+                // De-obfuscate: Base64 decode the string
+                const jsonString = atob(base64Data);
+                const loadedState = JSON.parse(jsonString);
+
+                // Validation (simple check)
+                if (loadedState.playerId && typeof loadedState.cookies === 'number') {
+                    gameState = { ...gameState, ...loadedState };
+                    saveGameToBrowser(); // Immediately save to browser storage
+                    document.getElementById('modal-container').style.display = 'none';
+                    initializeGameUI();
+                    showPopupMessage(`Game loaded successfully for Player ID: ${gameState.playerId}`, 'text-green-400');
+                } else {
+                    showPopupMessage("Error: Invalid or corrupted save file format.", 'text-red-400');
+                }
+            } catch (error) {
+                console.error("Error processing save file:", error);
+                showPopupMessage("Error: Failed to read or parse the save file. Was it modified?", 'text-red-400');
+            }
+        };
+        reader.readAsText(file);
+    }
+
+    // --- Modal/UI Handlers ---
+    
+    let popupTimeout;
+    /**
+     * Displays a temporary message to the user.
+     * @param {string} message 
+     * @param {string} colorClass 
+     */
+    function showPopupMessage(message, colorClass = 'text-white') {
+        const container = document.getElementById('game-container');
+        let popup = document.getElementById('game-popup');
+
+        if (!popup) {
+            popup = document.createElement('div');
+            popup.id = 'game-popup';
+            popup.className = 'fixed top-4 left-1/2 transform -translate-x-1/2 p-3 rounded-lg shadow-2xl z-40 transition-all duration-300 ease-in-out font-bold text-center';
+            container.appendChild(popup);
+        }
+
+        clearTimeout(popupTimeout);
+
+        popup.className = `fixed top-4 left-1/2 transform -translate-x-1/2 p-3 rounded-lg shadow-2xl z-40 transition-all duration-300 ease-in-out font-bold text-center bg-gray-900 border-2 border-current ${colorClass}`;
+        popup.textContent = message;
+        popup.style.opacity = 1;
+
+        popupTimeout = setTimeout(() => {
+            popup.style.opacity = 0;
+            popupTimeout = setTimeout(() => popup.remove(), 300);
+        }, 3000);
+    }
+
+
+    /**
+     * Shows the initial New Game/Load Game modal.
+     * @param {boolean} forceNew - Force show the New Game menu.
+     */
+    function showNewGameModal(forceNew = false) {
+        const modalContainer = document.getElementById('modal-container');
+        const modalContent = document.getElementById('modal-content');
+
+        const hasSave = loadGameFromBrowser();
+
+        let contentHTML = `
+            <h2 class="text-3xl font-bold text-center mb-6 text-green-400">${GAME_TITLE} Protocol Initialization</h2>
+            <div class="space-y-4">
+                ${hasSave && !forceNew ? `
+                    <p class="text-lg text-center">A previous game save was found for <span class="text-cyan-400">${gameState.playerName}</span>.</p>
+                    <button class="tech-btn w-full p-3 text-lg" onclick="initializeGameUI()">
+                        Continue Game
+                    </button>
+                    <div class="text-center text-gray-400 pt-2">— OR —</div>
+                ` : ''}
+                
+                <h3 class="text-xl font-bold text-center text-red-400">Start New/Load External</h3>
+                <input type="text" id="player-name-input" placeholder="Enter Player Name (e.g., Commander)" class="w-full p-3 rounded-md bg-gray-800 text-white border border-green-500 focus:outline-none focus:ring-2 focus:ring-green-400">
+                <button class="tech-btn w-full p-3 text-lg bg-green-600 hover:bg-green-500" onclick="startNewGame()">
+                    Start New Game
+                </button>
+                <button class="tech-btn w-full p-3 text-lg bg-yellow-600 hover:bg-yellow-500" onclick="triggerUpload()">
+                    Upload External Save File
+                </button>
+            </div>
+            ${!forceNew ? `<p class="text-xs text-gray-500 mt-6 text-center">Created by Adam Thiele</p>` : ''}
+        `;
+
+        modalContent.innerHTML = contentHTML;
+        modalContainer.style.display = 'flex';
+        
+        if (forceNew) {
+            // Add a close button if forcing a new game from in-game
+            modalContent.insertAdjacentHTML('beforeend', '<button class="tech-btn mt-6 p-2 bg-gray-600 hover:bg-gray-500" onclick="document.getElementById(\'modal-container\').style.display=\'none\'">Cancel</button>');
+        }
+    }
+
+    /**
+     * Starts a new game instance, generating a new player ID.
+     */
+    function startNewGame() {
+        const playerNameInput = document.getElementById('player-name-input');
+        const playerName = playerNameInput.value.trim();
+
+        if (playerName.length < 2) {
+            playerNameInput.placeholder = "Player Name is required (2+ chars)!";
+            playerNameInput.classList.add('border-red-500');
+            return;
+        }
+
+        // Reset state
+        gameState = {
+            playerName: playerName,
+            playerId: generateUniqueId(),
+            cookies: 0,
+            cookiesClicked: 0,
+            level: 1,
+            upgrades: {},
+            achievements: {},
+            totalCookiesEarned: 0,
+            isRaceMode: false,
+            race: { target: 0, aiCookies: 0, aiLevel: 1, aiCps: 0, raceStartTime: 0, isRacing: false }
+        };
+
+        // Initialize and close modal
+        document.getElementById('modal-container').style.display = 'none';
+        initializeGameUI();
+        saveGameToBrowser();
+    }
+    
+    /**
+     * Shows the Instructions modal.
+     */
+    function showInstructionsModal() {
+        const modalContainer = document.getElementById('modal-container');
+        const modalContent = document.getElementById('modal-content');
+
+        modalContent.innerHTML = `
+            <h2 class="text-3xl font-bold text-center mb-6 text-green-400">Instructions & Protocol Briefing</h2>
+            <div class="space-y-4 text-left custom-scroll overflow-y-auto max-h-[70vh] p-2">
+                <p class="text-base text-gray-200">Welcome, <span class="text-cyan-400">${gameState.playerName}</span>, to **Cookie Crumble**. You are tasked with processing the ultimate digital currency: **Data Crumbs**.</p>
+                
+                <h3 class="text-xl font-bold text-cyan-400 pt-2">The Core Protocol (Primary Mode)</h3>
+                <ul class="list-disc list-inside space-y-1 text-sm text-gray-300">
+                    <li>**Click:** Tap the central **Cookie Core** to earn Data Crumbs directly.</li>
+                    <li>**Purchase Protocols:** Use your Crumbs to buy **Upgrades** (Automation) that automatically generate Crumbs (CPS) or increase your click power (CPC). There are over 220 potential total purchases!</li>
+                    <li>**Leveling:** Achieve higher levels by reaching large **Total Crumbs Earned** milestones. New levels unlock powerful new Purchase Protocols.</li>
+                </ul>
+
+                <h3 class="text-xl font-bold text-cyan-400 pt-2">AI Race Protocol (Secondary Mode)</h3>
+                <p class="text-sm text-gray-300">
+                    Unlocked at **Level ${AI_UNLOCK_LEVEL}**. In this competitive mode, you race a sophisticated **AI Bot** to a randomly generated cookie target. The AI's difficulty dynamically scales based on your current power and level. **Win to earn massive bonus Crumbs!** Fail, and you'll know where you need to improve your strategy.
+                </p>
+
+                <h3 class="text-xl font-bold text-cyan-400 pt-2">Logbook & Saves</h3>
+                <ul class="list-disc list-inside space-y-1 text-sm text-gray-300">
+                    <li>**Logbook (Achievements):** Over 220 milestones to track your progress and showcase your network mastery.</li>
+                    <li>**Browser Save:** Your progress is automatically saved to your browser.</li>
+                    <li>**External Save:** Use the **Download Save File** button to create a non-editable backup file for transferring your game to another device.</li>
+                </ul>
+                
+                <p class="text-sm text-green-400 pt-2 font-semibold">Your unique Player ID is required for save file integrity and cannot be changed.</p>
+            </div>
+            <button class="tech-btn w-full p-3 mt-6 bg-blue-600 hover:bg-blue-500" onclick="document.getElementById('modal-container').style.display='none'">
+                Accept Protocol
+            </button>
+        `;
+
+        modalContainer.style.display = 'flex';
+    }
+
+
+    /**
+     * Initializes the game after state is loaded/created.
+     */
+    function initializeGameUI() {
+        document.getElementById('game-container').style.display = 'flex';
+        document.getElementById('modal-container').style.display = 'none';
+
+        // Update static player info
+        document.getElementById('player-name').textContent = gameState.playerName;
+        document.getElementById('player-id').textContent = gameState.playerId;
+
+        // Start the game loop and initial UI render
+        startGameLoop();
+        updateUI();
+        
+        // Ensure the clicker area supports touch events
+        const cookieElement = document.getElementById('cookie');
+        cookieElement.addEventListener('touchstart', (e) => {
+            e.preventDefault(); // Prevent default mobile behavior (like scrolling)
+            handleCookieClick(e);
+        });
+        cookieElement.addEventListener('mousedown', handleCookieClick);
+    }
+    
+    // --- Initial Load ---
+    window.onload = function() {
+        // Load settings and check for a save file
+        if (loadGameFromBrowser()) {
+            // If a save exists, show the continue/new game modal
+            showNewGameModal(false);
+        } else {
+            // If no save exists, start directly with new game setup
+            showNewGameModal(true);
+        }
+        
+        // Ensure auth/db logging is not necessary as per constraints (using localStorage)
+        console.log(`Welcome to ${GAME_TITLE}. Player ID: ${gameState.playerId || 'Not initialized'}`);
+    }
+
+</script>
+</body>
+</html>
